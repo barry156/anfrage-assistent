@@ -18,16 +18,16 @@ Die Idee dahinter: Die KI liefert den ersten Entwurf und vor allem **die richtig
 
 ### Getroffene Entscheidungen (nicht neu aufrollen)
 
-| Entscheidung | Begründung |
-|---|---|
-| Laravel 13 React Starter Kit (Inertia, TS, Tailwind, Fortify-Auth) | Auth, Layout und Tooling sind fertig; Fokus bleibt auf der Fachlogik |
-| SQLite | Null Setup für Prüfer; keine DB-spezifischen Features nötig |
-| Interface `BriefGenerator` mit `FakeBriefGenerator` und `ClaudeBriefGenerator` | Demo und Tests laufen ohne API-Schlüssel; echte KI per `.env` zuschaltbar |
+| Entscheidung                                                                                  | Begründung                                                                          |
+| --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| Laravel 13 React Starter Kit (Inertia, TS, Tailwind, Fortify-Auth)                            | Auth, Layout und Tooling sind fertig; Fokus bleibt auf der Fachlogik                |
+| SQLite                                                                                        | Null Setup für Prüfer; keine DB-spezifischen Features nötig                         |
+| Interface `BriefGenerator` mit `FakeBriefGenerator` und `ClaudeBriefGenerator`                | Demo und Tests laufen ohne API-Schlüssel; echte KI per `.env` zuschaltbar           |
 | Offizielles `anthropic-ai/sdk` mit **Structured Outputs** (`outputConfig.format` JSON-Schema) | Das Modell muss ein festes Schema liefern; trotzdem wird serverseitig nachvalidiert |
-| Modell per `ANTHROPIC_MODEL`, Standard `claude-opus-5-5` | austauschbar ohne Codeänderung |
-| Synchroner Aufruf statt Queue | Demo-Umfang; ein Worker wäre für Prüfer zusätzlicher Aufwand (bekannte Grenze) |
-| Brief als eigene Tabelle `briefs` (1:1 zu `anfragen`), Listen als JSON-Spalten | Neu-Analyse ersetzt den Brief; Listen werden nur als Ganzes gelesen und geschrieben |
-| Status als Backed Enum `AnfrageStatus`: `neu`, `analysiert`, `freigegeben` | klare Zustandsübergänge, im Code prüfbar |
+| Modell per `ANTHROPIC_MODEL`, Standard `claude-opus-5-5`                                      | austauschbar ohne Codeänderung                                                      |
+| Synchroner Aufruf statt Queue                                                                 | Demo-Umfang; ein Worker wäre für Prüfer zusätzlicher Aufwand (bekannte Grenze)      |
+| Brief als eigene Tabelle `briefs` (1:1 zu `anfragen`), Listen als JSON-Spalten                | Neu-Analyse ersetzt den Brief; Listen werden nur als Ganzes gelesen und geschrieben |
+| Status als Backed Enum `AnfrageStatus`: `neu`, `analysiert`, `freigegeben`                    | klare Zustandsübergänge, im Code prüfbar                                            |
 
 ### Dokument-Hierarchie bei Widersprüchen
 
@@ -59,6 +59,7 @@ Die Idee dahinter: Die KI liefert den ersten Entwurf und vor allem **die richtig
 7. React-Seiten `anfragen/index`, `anfragen/create`, `anfragen/show` (Kunde, Text, Status-Badge).
 
 **Definition of Done**
+
 - FT-1 bis FT-6 grün, übrige Suite grün.
 - Im Browser: Anfrage anlegen → erscheint in der Liste → Detailseite zeigt Text und Status „Neu“ (BT-1).
 - STOPP & Bericht.
@@ -74,6 +75,7 @@ Die Idee dahinter: Die KI liefert den ersten Entwurf und vor allem **die richtig
 14. Show-Seite: Button „Brief erstellen“ / „Neu analysieren“, Anzeige des Briefs.
 
 **Definition of Done**
+
 - UT-1 bis UT-5, FT-7 bis FT-10 grün.
 - Ohne API-Schlüssel erzeugt der Button im Browser einen Brief (BT-2).
 - STOPP & Bericht.
@@ -86,6 +88,7 @@ Die Idee dahinter: Die KI liefert den ersten Entwurf und vor allem **die richtig
 18. Binding im `AppServiceProvider`: Schlüssel gesetzt → Claude, sonst Fake. Generatorname wird im Brief gespeichert und im UI angezeigt.
 
 **Definition of Done**
+
 - UT-6 bis UT-11 grün, gesamte Suite grün.
 - Mit gültigem Schlüssel (manuell, falls vorhanden) liefert die App einen Brief; ohne Schlüssel weiter Fake.
 - STOPP & Bericht nach jeder Aufgabe.
@@ -99,6 +102,7 @@ Die Idee dahinter: Die KI liefert den ersten Entwurf und vor allem **die richtig
 23. UI: Bearbeiten-Formular (Listen als Zeilen), Freigeben-Button, Export-Link.
 
 **Definition of Done**
+
 - FT-11 bis FT-16 grün.
 - BT-3 und BT-4 im Browser bestanden.
 - STOPP & Bericht.
@@ -111,6 +115,7 @@ Die Idee dahinter: Die KI liefert den ersten Entwurf und vor allem **die richtig
 27. Gesamte Suite + alle Browsertests, Ergebnis in `context.md`. Review nach `.claude/skills/review`.
 
 **Definition of Done**
+
 - CI grün, README vollständig, Review-Befunde behoben oder begründet offen.
 
 ---
