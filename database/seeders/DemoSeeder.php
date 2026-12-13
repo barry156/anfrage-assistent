@@ -11,11 +11,17 @@ use Illuminate\Database\Seeder;
 /** Demo-Daten: ein Benutzer und drei Anfragen in allen drei Zuständen. */
 class DemoSeeder extends Seeder
 {
+    public const EMAIL = 'demo@example.com';
+
+    /** Nur für die lokale Demo – entspricht dem Factory-Standardpasswort. */
+    public const PASSWORD = 'password';
+
     public function run(): void
     {
         $user = User::factory()->create([
             'name' => 'Demo Agentur',
-            'email' => 'demo@example.com',
+            'email' => self::EMAIL,
+            'password' => self::PASSWORD,
         ]);
 
         $analyse = new AnalyseAnfrage(new FakeBriefGenerator);

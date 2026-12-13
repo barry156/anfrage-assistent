@@ -25,7 +25,7 @@ php artisan db:seed            # Demo-Benutzer und drei Beispielanfragen
 composer dev                   # Server, Queue, Logs und Vite
 ```
 
-Dann http://localhost:8000 öffnen und anmelden mit **demo@example.com** / **password**.
+Dann http://localhost:8000 öffnen und anmelden mit **demo@example.com** / **password**. Die Anmeldeseite zeigt diese Zugangsdaten an, solange der Demo-Benutzer existiert, und setzt sie per Klick ein.
 
 **Ohne API-Schlüssel** läuft die App vollständig mit einem deterministischen Fake-Generator (Kennzeichnung „Erstellt mit: fake“).
 

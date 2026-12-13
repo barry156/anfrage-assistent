@@ -1,4 +1,5 @@
 import { Form, Head } from '@inertiajs/react';
+import { KeyRound } from 'lucide-react';
 import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
 import TextLink from '@/components/text-link';
@@ -15,14 +16,57 @@ import PasskeyVerify from '@/components/passkey-verify';
 type Props = {
     status?: string;
     canResetPassword: boolean;
+    demoLogin: { email: string; password: string } | null;
 };
 
-export default function Login({ status, canResetPassword }: Props) {
+function fillDemoLogin(demo: { email: string; password: string }) {
+    for (const [name, value] of Object.entries(demo)) {
+        const input = document.querySelector<HTMLInputElement>(
+            `input[name="${name}"]`,
+        );
+
+        if (input) {
+            input.value = value;
+        }
+    }
+}
+
+export default function Login({ status, canResetPassword, demoLogin }: Props) {
     return (
         <>
             <Head title="Log in" />
 
             <PasskeyVerify />
+
+            {demoLogin && (
+                <div
+                    className="mb-6 rounded-lg border border-indigo-200 bg-indigo-50 p-4 text-sm dark:border-indigo-800 dark:bg-indigo-950/60"
+                    data-test="demo-login"
+                >
+                    <div className="flex items-center gap-2 font-medium text-indigo-800 dark:text-indigo-200">
+                        <KeyRound className="size-4" /> Demo-Zugang
+                    </div>
+                    <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-indigo-900 dark:text-indigo-100">
+                        <dt className="text-indigo-700 dark:text-indigo-300">
+                            E-Mail
+                        </dt>
+                        <dd className="font-mono">{demoLogin.email}</dd>
+                        <dt className="text-indigo-700 dark:text-indigo-300">
+                            Passwort
+                        </dt>
+                        <dd className="font-mono">{demoLogin.password}</dd>
+                    </dl>
+                    <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="mt-3 w-full border-indigo-200 bg-white dark:border-indigo-800 dark:bg-transparent"
+                        onClick={() => fillDemoLogin(demoLogin)}
+                    >
+                        Zugangsdaten einsetzen
+                    </Button>
+                </div>
+            )}
 
             <Form
                 {...store.form()}
