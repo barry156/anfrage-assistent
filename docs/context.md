@@ -43,6 +43,7 @@ Siehe Plan, Abschnitt 0. Ergänzungen während der Umsetzung stehen im Verlauf.
 - Entscheidung: Modell `claude-opus-5-5` als Standard (per `ANTHROPIC_MODEL` austauschbar), SDK-Retries 2, Timeout 60 s.
 
 ### 13.12.2026 – Phase 4: Bearbeiten, Freigeben, Exportieren
+
 - Entstanden: `UpdateBriefRequest` (nutzt `BriefData::rules()` – Mensch und KI liefern dasselbe Format), Routen `anfragen.brief.update`, `anfragen.freigabe`, `anfragen.brief.export`, `BriefMarkdown`, React `BriefEditor` (Listen zeilenweise), Freigeben-Button, Export-Link, Schreibschutz nach Freigabe (409).
 - Rot: 6 neue Tests schlugen fehl (Routen fehlten). Grün: 6/6.
 - Review-Befund: Im Controller lief die Validierung des FormRequests vor der Autorisierung → Fremde hätten Validierungsfehler statt 403 gesehen. Behoben mit `UpdateBriefRequest::authorize()`; zusätzlicher Regressionstest `test_foreign_user_cannot_edit_brief` (nach dem Befund ergänzt).
