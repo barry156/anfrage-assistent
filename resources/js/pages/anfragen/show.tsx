@@ -34,7 +34,7 @@ export default function AnfrageShow({
                 </div>
 
                 <div className="grid gap-6 lg:grid-cols-2">
-                    <section className="rounded-xl border p-4">
+                    <section className="rounded-xl border bg-card p-5 shadow-sm">
                         <h2 className="mb-2 text-sm font-medium text-muted-foreground">
                             Originalanfrage
                         </h2>
@@ -43,7 +43,7 @@ export default function AnfrageShow({
                         </p>
                     </section>
 
-                    <section className="rounded-xl border p-4">
+                    <section className="rounded-xl border bg-card p-5 shadow-sm">
                         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                             <h2 className="font-medium">Brief</h2>
                             {!locked && !editing && (

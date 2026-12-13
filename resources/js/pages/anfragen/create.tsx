@@ -16,7 +16,10 @@ export default function AnfrageCreate() {
                     description="Füge die Anfrage so ein, wie der Kunde sie geschrieben hat – E-Mail, Notiz oder Gesprächsprotokoll."
                 />
 
-                <Form {...AnfrageController.store.form()} className="space-y-6">
+                <Form
+                    {...AnfrageController.store.form()}
+                    className="space-y-6 rounded-xl border bg-card p-6 shadow-sm"
+                >
                     {({ processing, errors }) => (
                         <>
                             <div className="grid gap-4 sm:grid-cols-2">

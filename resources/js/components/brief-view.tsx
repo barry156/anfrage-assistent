@@ -1,10 +1,17 @@
 import { Badge } from '@/components/ui/badge';
+import { cn } from '@/lib/utils';
 import type { Brief, Priority } from '@/types';
 
 export const priorityLabels: Record<Priority, string> = {
     must: 'Muss',
     should: 'Soll',
     could: 'Kann',
+};
+
+const priorityColors: Record<Priority, string> = {
+    must: 'border-transparent bg-indigo-600 text-white dark:bg-indigo-500',
+    should: 'border-violet-200 bg-violet-50 text-violet-700 dark:border-violet-800 dark:bg-violet-950 dark:text-violet-300',
+    could: 'border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300',
 };
 
 function List({ title, items }: { title: string; items: string[] }) {
@@ -41,12 +48,11 @@ export function BriefView({ brief }: { brief: Brief }) {
                     {brief.features.map((feature, index) => (
                         <li key={index} className="flex items-start gap-2">
                             <Badge
-                                variant={
-                                    feature.priority === 'must'
-                                        ? 'default'
-                                        : 'outline'
-                                }
-                                className="w-12 shrink-0 justify-center"
+                                variant="outline"
+                                className={cn(
+                                    'w-12 shrink-0 justify-center',
+                                    priorityColors[feature.priority],
+                                )}
                             >
                                 {priorityLabels[feature.priority]}
                             </Badge>

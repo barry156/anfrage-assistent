@@ -29,17 +29,17 @@ export default function AnfragenIndex({
                 </div>
 
                 {anfragen.length === 0 ? (
-                    <div className="rounded-xl border border-dashed p-10 text-center text-muted-foreground">
+                    <div className="rounded-xl border border-dashed bg-card p-10 text-center text-muted-foreground">
                         Noch keine Anfragen. Lege die erste an und lass dir
                         einen Brief erstellen.
                     </div>
                 ) : (
-                    <ul className="divide-y rounded-xl border">
+                    <ul className="divide-y overflow-hidden rounded-xl border bg-card shadow-sm">
                         {anfragen.map((anfrage) => (
                             <li key={anfrage.id}>
                                 <Link
                                     href={AnfrageController.show(anfrage.id)}
-                                    className="flex items-center justify-between gap-4 px-4 py-3 hover:bg-muted/50"
+                                    className="flex items-center justify-between gap-4 px-4 py-3 transition-colors hover:bg-accent"
                                 >
                                     <span className="font-medium">
                                         {anfrage.customer_name}
