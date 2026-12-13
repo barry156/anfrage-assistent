@@ -9,7 +9,7 @@ Gedächtnis der Umsetzung: Wird nach jeder Phase fortgeschrieben, damit in einem
 
 ## Aktueller Stand
 
-Phase 3 abgeschlossen. Nächste: Phase 4 (Bearbeiten, Freigabe, Export).
+Phase 4 abgeschlossen. Nächste: Phase 5 (Seeder, CI, README, Review).
 
 ## Getroffene Entscheidungen
 
@@ -26,6 +26,7 @@ Siehe Plan, Abschnitt 0. Ergänzungen während der Umsetzung stehen im Verlauf.
 - Entscheidung: Der Starter-Test `DashboardTest` erwartete eine Dashboard-Seite; laut Plan (Aufgabe 6, FT-6) leitet das Dashboard jetzt auf die Anfragen um. Test entsprechend angepasst, die nicht mehr genutzte `dashboard.tsx` entfernt.
 
 ### 13.12.2026 – Phase 2: Brief mit Fake-Generator
+
 - Entstanden: `BriefData` (DTO + Regeln, verwirft unbekannte Schlüssel), `InvalidBriefData`, `BriefGenerationFailed`, Interface `BriefGenerator`, `FakeBriefGenerator`, Tabelle/Model `Brief`, Aktion `AnalyseAnfrage` (Transaktion), Route `anfragen.analyse` (Policy + `throttle:10,1`), UI `BriefView` + Analyse-Button.
 - Rot: 14 neue Tests schlugen fehl (Klassen fehlten). Grün: 14/14, Suite 63/63, Pint/Larastan/vp check sauber.
 - Review-Befund (Larastan): `catch (InvalidBriefData)` in der Aktion war toter Code. Entscheidung: Jeder Generator übersetzt ungültige Modellantworten selbst in `BriefGenerationFailed` (wird in Phase 3 mit UT-10 geprüft); Vertrag im Interface dokumentiert.
@@ -33,12 +34,21 @@ Siehe Plan, Abschnitt 0. Ergänzungen während der Umsetzung stehen im Verlauf.
 - Stolperstelle: Chromes automatische Übersetzung verändert das DOM und lässt React abstürzen (`insertBefore`). Ursache: `lang="en"` bei deutscher Oberfläche. Lösung: `APP_LOCALE=de` und `translate="no"` am `<html>`.
 
 ### 13.12.2026 – Phase 3: Claude-Anbindung
+
 - Entstanden: `ClaudeBriefGenerator` (offizielles `anthropic-ai/sdk` 1.20, Structured Outputs mit JSON-Schema, System-Prompt mit Injection-Regel, Kundentext nur in `<anfrage>` im User-Content), Config `services.anthropic.*`, Binding im `AppServiceProvider` (Schlüssel → Claude, sonst Fake), `.env.example`.
 - Fehlerpfade: `refusal`, `max_tokens`, kein JSON, Schemaverletzung, 401, 429, 5xx/529 und Verbindungsfehler → `BriefGenerationFailed` mit Nutzer-Meldung (ohne Schlüssel im Text).
 - Rot: 7 neue Tests schlugen fehl (Klasse fehlte). Grün: 7/7 mit Guzzle-`MockHandler`; Suite 70/70.
 - Review-Befund (Larastan): Prüfung `$block->type === 'text'` ist für den Typchecker zu schwach → `instanceof TextBlock`.
 - Nicht geprüft: echter API-Aufruf (kein Schlüssel in dieser Umgebung). Manuell mit `ANTHROPIC_API_KEY` in `.env` nachholen.
 - Entscheidung: Modell `claude-opus-5-5` als Standard (per `ANTHROPIC_MODEL` austauschbar), SDK-Retries 2, Timeout 60 s.
+
+### 13.12.2026 – Phase 4: Bearbeiten, Freigeben, Exportieren
+- Entstanden: `UpdateBriefRequest` (nutzt `BriefData::rules()` – Mensch und KI liefern dasselbe Format), Routen `anfragen.brief.update`, `anfragen.freigabe`, `anfragen.brief.export`, `BriefMarkdown`, React `BriefEditor` (Listen zeilenweise), Freigeben-Button, Export-Link, Schreibschutz nach Freigabe (409).
+- Rot: 6 neue Tests schlugen fehl (Routen fehlten). Grün: 6/6.
+- Review-Befund: Im Controller lief die Validierung des FormRequests vor der Autorisierung → Fremde hätten Validierungsfehler statt 403 gesehen. Behoben mit `UpdateBriefRequest::authorize()`; zusätzlicher Regressionstest `test_foreign_user_cannot_edit_brief` (nach dem Befund ergänzt).
+- BT-3 bestanden (min > max zeigt Fehler am Feld; Feature hinzufügen und speichern funktioniert). BT-4 bestanden (Badge „Freigegeben“, keine Bearbeiten-/Analyse-Buttons, Export liefert Markdown).
+- Befund aus BT-3: Validierungsmeldungen waren Englisch → `lang/de/validation.php` (nur genutzte Regeln), `APP_LOCALE=de` in `phpunit.xml`, FT-4 prüft jetzt den deutschen Text.
+- Suite 77/77, Pint/Larastan/vp check sauber.
 
 ## Bekannte Stolperstellen
 

@@ -4,13 +4,17 @@ namespace App\Http\Controllers;
 
 use App\Actions\AnalyseAnfrage;
 use App\Briefs\BriefGenerationFailed;
+use App\Briefs\BriefMarkdown;
+use App\Enums\AnfrageStatus;
 use App\Http\Requests\StoreAnfrageRequest;
+use App\Http\Requests\UpdateBriefRequest;
 use App\Models\Anfrage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class AnfrageController extends Controller
 {
@@ -67,6 +71,7 @@ class AnfrageController extends Controller
     public function analyse(Anfrage $anfrage, AnalyseAnfrage $analyse): RedirectResponse
     {
         Gate::authorize('update', $anfrage);
+        $this->ensureNotApproved($anfrage);
 
         try {
             $analyse->handle($anfrage);
@@ -76,5 +81,55 @@ class AnfrageController extends Controller
         }
 
         return to_route('anfragen.show', $anfrage);
+    }
+
+    public function updateBrief(UpdateBriefRequest $request, Anfrage $anfrage): RedirectResponse
+    {
+        $this->ensureNotApproved($anfrage);
+        abort_if($anfrage->brief === null, 409, 'Es gibt noch keinen Brief zum Bearbeiten.');
+
+        $anfrage->brief->update($request->validated());
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Brief gespeichert.']);
+
+        return to_route('anfragen.show', $anfrage);
+    }
+
+    public function approve(Anfrage $anfrage): RedirectResponse
+    {
+        Gate::authorize('update', $anfrage);
+        abort_unless(
+            $anfrage->status === AnfrageStatus::Analysiert && $anfrage->brief !== null,
+            409,
+            'Nur ein analysierter Brief kann freigegeben werden.',
+        );
+
+        $anfrage->update(['status' => AnfrageStatus::Freigegeben]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Brief freigegeben.']);
+
+        return to_route('anfragen.show', $anfrage);
+    }
+
+    public function export(Anfrage $anfrage, BriefMarkdown $markdown): StreamedResponse
+    {
+        Gate::authorize('view', $anfrage);
+        abort_if($anfrage->brief === null, 404);
+
+        $content = $markdown->render($anfrage, $anfrage->brief->toData());
+        $filename = 'brief-'.str($anfrage->customer_name)->slug().'.md';
+
+        return response()->streamDownload(
+            fn () => print ($content),
+            $filename,
+            ['Content-Type' => 'text/markdown; charset=UTF-8'],
+        );
+    }
+
+    private function ensureNotApproved(Anfrage $anfrage): void
+    {
+        abort_if(
+            $anfrage->status === AnfrageStatus::Freigegeben,
+            409,
+            'Der Brief ist freigegeben und kann nicht mehr geändert werden.',
+        );
     }
 }

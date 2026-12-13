@@ -64,7 +64,11 @@ class AnfrageTest extends TestCase
             'customer_name' => '',
             'customer_email' => 'keine-mail',
             'message' => 'zu kurz',
-        ])->assertSessionHasErrors(['customer_name', 'customer_email', 'message']);
+        ])->assertSessionHasErrors([
+            'customer_name' => 'Kunde ist ein Pflichtfeld.',
+            'customer_email',
+            'message' => 'Anfrage muss mindestens 20 Zeichen lang sein.',
+        ]);
 
         $this->actingAs($user)->post(route('anfragen.store'), [
             'customer_name' => 'Kunde',

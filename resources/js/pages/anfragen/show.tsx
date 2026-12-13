@@ -1,6 +1,8 @@
 import { Form, Head } from '@inertiajs/react';
-import { Sparkles } from 'lucide-react';
+import { CheckCircle2, Download, Pencil, Sparkles } from 'lucide-react';
+import { useState } from 'react';
 import AnfrageController from '@/actions/App/Http/Controllers/AnfrageController';
+import { BriefEditor } from '@/components/brief-editor';
 import { BriefView } from '@/components/brief-view';
 import Heading from '@/components/heading';
 import { StatusBadge } from '@/components/status-badge';
@@ -17,6 +19,7 @@ export default function AnfrageShow({
     brief: Brief | null;
 }) {
     const locked = anfrage.status === 'freigegeben';
+    const [editing, setEditing] = useState(false);
 
     return (
         <>
@@ -43,7 +46,7 @@ export default function AnfrageShow({
                     <section className="rounded-xl border p-4">
                         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                             <h2 className="font-medium">Brief</h2>
-                            {!locked && (
+                            {!locked && !editing && (
                                 <Form
                                     {...AnfrageController.analyse.form(
                                         anfrage.id,
@@ -73,8 +76,68 @@ export default function AnfrageShow({
                             )}
                         </div>
 
-                        {brief ? (
-                            <BriefView brief={brief} />
+                        {brief && editing ? (
+                            <BriefEditor
+                                anfrageId={anfrage.id}
+                                brief={brief}
+                                onDone={() => setEditing(false)}
+                            />
+                        ) : brief ? (
+                            <>
+                                <BriefView brief={brief} />
+                                <div className="mt-5 flex flex-wrap gap-2 border-t pt-4">
+                                    {!locked && (
+                                        <>
+                                            <Button
+                                                size="sm"
+                                                variant="outline"
+                                                onClick={() => setEditing(true)}
+                                                data-test="edit-brief"
+                                            >
+                                                <Pencil /> Bearbeiten
+                                            </Button>
+                                            <Form
+                                                {...AnfrageController.approve.form(
+                                                    anfrage.id,
+                                                )}
+                                                options={{
+                                                    preserveScroll: true,
+                                                }}
+                                            >
+                                                {({ processing }) => (
+                                                    <Button
+                                                        size="sm"
+                                                        disabled={processing}
+                                                        data-test="approve-brief"
+                                                    >
+                                                        <CheckCircle2 />{' '}
+                                                        Freigeben
+                                                    </Button>
+                                                )}
+                                            </Form>
+                                        </>
+                                    )}
+                                    <Button size="sm" variant="ghost" asChild>
+                                        <a
+                                            href={
+                                                AnfrageController.export(
+                                                    anfrage.id,
+                                                ).url
+                                            }
+                                            data-test="export-brief"
+                                        >
+                                            <Download /> Als Markdown
+                                            exportieren
+                                        </a>
+                                    </Button>
+                                </div>
+                                {locked && (
+                                    <p className="mt-3 text-xs text-muted-foreground">
+                                        Freigegeben – der Brief ist
+                                        schreibgeschützt.
+                                    </p>
+                                )}
+                            </>
                         ) : (
                             <p className="text-sm text-muted-foreground">
                                 Noch kein Brief. Die KI strukturiert die Anfrage
