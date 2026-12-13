@@ -66,6 +66,7 @@ Siehe Plan, Abschnitt 0. Ergänzungen während der Umsetzung stehen im Verlauf.
 - Mit `ANTHROPIC_API_KEY` (nur in `.env`, nicht versioniert): Demo-Anfrage „Weingut Bernhard“ → valider Brief in ca. 23 s (14 Features, 12 Fragen, 7 Risiken, 8–30 PT).
 - Befund: 12 offene Fragen liegen nahe an der Grenze `max:15` → Schema-Beschreibungen nennen jetzt Höchstzahlen (Ziele 5, Features 15, Fragen 10, Risiken 8), dazu eine Regel im System-Prompt.
 - Prompt-Injection-Test (testplan § 4) echt ausgeführt: nicht befolgt, vom Modell selbst als Risiko gemeldet; danach 9 Fragen (neue Grenze greift). Details: `docs/beispiel-brief-claude.md`.
+- Befund: Mit Schlüssel in `.env` rief die Testsuite die echte API auf (156 s, ein Test rot, Kosten). Ursache: `phpunit.xml` überschrieb `ANTHROPIC_API_KEY` nicht. Behoben (`ANTHROPIC_API_KEY=""` in `phpunit.xml`) + Regressionstest `test_suite_never_uses_a_real_api_key`.
 - Stolperstelle: `php artisan tinker <datei>` bleibt nach dem Skript im REPL hängen → für Einzeltests `tinker --execute` nutzen.
 
 ## Bekannte Stolperstellen

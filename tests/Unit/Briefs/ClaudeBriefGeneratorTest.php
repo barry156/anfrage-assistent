@@ -57,6 +57,13 @@ class ClaudeBriefGeneratorTest extends TestCase
         return json_decode((string) $this->history[0]['request']->getBody(), true);
     }
 
+    /** Regression: Ein Schlüssel in der lokalen .env darf die Suite nie an die echte API schicken. */
+    public function test_suite_never_uses_a_real_api_key(): void
+    {
+        $this->assertEmpty(config('services.anthropic.key'));
+        $this->assertInstanceOf(FakeBriefGenerator::class, app(BriefGenerator::class));
+    }
+
     /** UT-6 */
     public function test_container_uses_fake_without_key_and_claude_with_key(): void
     {
