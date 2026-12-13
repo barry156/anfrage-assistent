@@ -28,6 +28,7 @@ class ClaudeBriefGenerator implements BriefGenerator
         - Features sind konkrete, prüfbare Funktionen. Priorität: "must" = ohne sie hat das Projekt keinen Sinn, "should" = wichtig, "could" = später möglich.
         - Offene Fragen sind direkt an den Kunden formuliert und helfen, ein belastbares Angebot zu machen.
         - Risiken sind technische oder organisatorische Punkte, die den Aufwand stark verändern können (z. B. Schnittstellen, Datenschutz, Datenmigration).
+        - Halte dich an die Höchstzahlen im Schema; lieber wenige, präzise Einträge.
         - Der Aufwand ist eine ehrliche Spanne in Personentagen für ein erstes Release; bei vager Anfrage eine breite Spanne.
         PROMPT;
 
@@ -101,10 +102,10 @@ class ClaudeBriefGenerator implements BriefGenerator
             'type' => 'object',
             'properties' => [
                 'summary' => ['type' => 'string', 'description' => 'Zwei bis drei Sätze: Wer ist der Kunde, was soll entstehen und warum.'],
-                'goals' => [...$strings, 'description' => 'Geschäftsziele des Kunden (1–5).'],
+                'goals' => [...$strings, 'description' => 'Geschäftsziele des Kunden, 1 bis 5 Einträge.'],
                 'features' => [
                     'type' => 'array',
-                    'description' => 'Konkrete Funktionen (1–15).',
+                    'description' => 'Konkrete Funktionen, 1 bis 15 Einträge.',
                     'items' => [
                         'type' => 'object',
                         'properties' => [
@@ -115,8 +116,8 @@ class ClaudeBriefGenerator implements BriefGenerator
                         'additionalProperties' => false,
                     ],
                 ],
-                'open_questions' => [...$strings, 'description' => 'Rückfragen an den Kunden.'],
-                'risks' => [...$strings, 'description' => 'Risiken und Annahmen.'],
+                'open_questions' => [...$strings, 'description' => 'Rückfragen an den Kunden, höchstens 10 – die wichtigsten zuerst.'],
+                'risks' => [...$strings, 'description' => 'Risiken und Annahmen, höchstens 8.'],
                 'effort_min_days' => ['type' => 'integer', 'description' => 'Untere Grenze in Personentagen (≥ 1).'],
                 'effort_max_days' => ['type' => 'integer', 'description' => 'Obere Grenze in Personentagen (≥ untere Grenze).'],
             ],

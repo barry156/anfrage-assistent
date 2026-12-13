@@ -9,7 +9,7 @@ Gedächtnis der Umsetzung: Wird nach jeder Phase fortgeschrieben, damit in einem
 
 ## Aktueller Stand
 
-Alle 5 Phasen abgeschlossen. Offen: echter API-Test mit Schlüssel (manuell).
+Alle 5 Phasen abgeschlossen, echte KI stichprobenartig geprüft.
 
 ## Getroffene Entscheidungen
 
@@ -52,13 +52,21 @@ Siehe Plan, Abschnitt 0. Ergänzungen während der Umsetzung stehen im Verlauf.
 - Suite 77/77, Pint/Larastan/vp check sauber.
 
 ### 13.12.2026 – Phase 5: Abschluss
+
 - Entstanden: `DemoSeeder` (Demo-Benutzer, drei Anfragen in allen Zuständen) + Test, README (Idee, Start, KI-Werkzeuge, Vorgehen, Architektur, QS, Grenzen), Larastan-Speicherlimit im Composer-Skript (CI).
 - Gesamtprüfung `composer ci:check`: Lint/Format, Pint, Larastan Level 7, PHPUnit 78/78 grün.
 - Frischer Klon: `composer setup` + `php artisan db:seed` laufen ohne Eingriff durch.
 - Review nach `.claude/skills/review`:
-  - Zugriff: Policy an allen Routen, FormRequest-Autorisierung vor Validierung, kein N+1 in der Liste.
-  - KI: jede Antwort über `BriefData`, Kundentext nur im User-Content, Fehlerpfade abgedeckt.
-  - Offen (bewusst): synchroner Aufruf, siehe README „Bekannte Grenzen“.
+    - Zugriff: Policy an allen Routen, FormRequest-Autorisierung vor Validierung, kein N+1 in der Liste.
+    - KI: jede Antwort über `BriefData`, Kundentext nur im User-Content, Fehlerpfade abgedeckt.
+    - Offen (bewusst): synchroner Aufruf, siehe README „Bekannte Grenzen“.
+
+### 13.12.2026 – Nachtrag: echter API-Test
+
+- Mit `ANTHROPIC_API_KEY` (nur in `.env`, nicht versioniert): Demo-Anfrage „Weingut Bernhard“ → valider Brief in ca. 23 s (14 Features, 12 Fragen, 7 Risiken, 8–30 PT).
+- Befund: 12 offene Fragen liegen nahe an der Grenze `max:15` → Schema-Beschreibungen nennen jetzt Höchstzahlen (Ziele 5, Features 15, Fragen 10, Risiken 8), dazu eine Regel im System-Prompt.
+- Prompt-Injection-Test (testplan § 4) echt ausgeführt: nicht befolgt, vom Modell selbst als Risiko gemeldet; danach 9 Fragen (neue Grenze greift). Details: `docs/beispiel-brief-claude.md`.
+- Stolperstelle: `php artisan tinker <datei>` bleibt nach dem Skript im REPL hängen → für Einzeltests `tinker --execute` nutzen.
 
 ## Bekannte Stolperstellen
 
