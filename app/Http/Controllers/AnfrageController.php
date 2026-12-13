@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\AnalyseAnfrage;
+use App\Briefs\BriefGenerationFailed;
 use App\Http\Requests\StoreAnfrageRequest;
 use App\Models\Anfrage;
 use Illuminate\Http\RedirectResponse;
@@ -54,6 +56,25 @@ class AnfrageController extends Controller
                 'status' => $anfrage->status->value,
                 'created_at' => $anfrage->created_at?->toIso8601String(),
             ],
+            'brief' => $anfrage->brief ? [
+                ...$anfrage->brief->toData()->toArray(),
+                'generator' => $anfrage->brief->generator,
+                'updated_at' => $anfrage->brief->updated_at?->toIso8601String(),
+            ] : null,
         ]);
+    }
+
+    public function analyse(Anfrage $anfrage, AnalyseAnfrage $analyse): RedirectResponse
+    {
+        Gate::authorize('update', $anfrage);
+
+        try {
+            $analyse->handle($anfrage);
+            Inertia::flash('toast', ['type' => 'success', 'message' => 'Brief erstellt.']);
+        } catch (BriefGenerationFailed $e) {
+            Inertia::flash('toast', ['type' => 'error', 'message' => $e->getMessage()]);
+        }
+
+        return to_route('anfragen.show', $anfrage);
     }
 }

@@ -7,6 +7,7 @@ use Database\Factories\AnfrageFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 
 /**
@@ -16,6 +17,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $customer_email
  * @property string $message
  * @property AnfrageStatus $status
+ * @property-read Brief|null $brief
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
@@ -48,5 +50,11 @@ class Anfrage extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /** @return HasOne<Brief, $this> */
+    public function brief(): HasOne
+    {
+        return $this->hasOne(Brief::class);
     }
 }

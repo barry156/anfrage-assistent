@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Briefs\BriefGenerator;
+use App\Briefs\FakeBriefGenerator;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
@@ -15,7 +17,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->bind(BriefGenerator::class, FakeBriefGenerator::class);
     }
 
     /**
