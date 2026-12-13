@@ -2,9 +2,12 @@
 
 namespace App\Providers;
 
+use Anthropic\Client;
 use App\Briefs\BriefGenerator;
+use App\Briefs\ClaudeBriefGenerator;
 use App\Briefs\FakeBriefGenerator;
 use Carbon\CarbonImmutable;
+use GuzzleHttp\Client as GuzzleClient;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\ServiceProvider;
@@ -17,7 +20,22 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        $this->app->bind(BriefGenerator::class, FakeBriefGenerator::class);
+        // Mit API-Schlüssel analysiert Claude, ohne Schlüssel der deterministische Fake (Demo und Tests).
+        $this->app->bind(BriefGenerator::class, function (): BriefGenerator {
+            $key = config('services.anthropic.key');
+
+            if (! is_string($key) || $key === '') {
+                return new FakeBriefGenerator;
+            }
+
+            return new ClaudeBriefGenerator(
+                new Client(apiKey: $key, requestOptions: [
+                    'transporter' => new GuzzleClient(['timeout' => config('services.anthropic.timeout')]),
+                    'maxRetries' => 2,
+                ]),
+                (string) config('services.anthropic.model'),
+            );
+        });
     }
 
     /**

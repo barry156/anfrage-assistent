@@ -9,7 +9,7 @@ Gedächtnis der Umsetzung: Wird nach jeder Phase fortgeschrieben, damit in einem
 
 ## Aktueller Stand
 
-Phase 2 abgeschlossen. Nächste: Phase 3 (Claude-Anbindung, Stufe 1).
+Phase 3 abgeschlossen. Nächste: Phase 4 (Bearbeiten, Freigabe, Export).
 
 ## Getroffene Entscheidungen
 
@@ -31,6 +31,14 @@ Siehe Plan, Abschnitt 0. Ergänzungen während der Umsetzung stehen im Verlauf.
 - Review-Befund (Larastan): `catch (InvalidBriefData)` in der Aktion war toter Code. Entscheidung: Jeder Generator übersetzt ungültige Modellantworten selbst in `BriefGenerationFailed` (wird in Phase 3 mit UT-10 geprüft); Vertrag im Interface dokumentiert.
 - BT-2 bestanden.
 - Stolperstelle: Chromes automatische Übersetzung verändert das DOM und lässt React abstürzen (`insertBefore`). Ursache: `lang="en"` bei deutscher Oberfläche. Lösung: `APP_LOCALE=de` und `translate="no"` am `<html>`.
+
+### 13.12.2026 – Phase 3: Claude-Anbindung
+- Entstanden: `ClaudeBriefGenerator` (offizielles `anthropic-ai/sdk` 1.20, Structured Outputs mit JSON-Schema, System-Prompt mit Injection-Regel, Kundentext nur in `<anfrage>` im User-Content), Config `services.anthropic.*`, Binding im `AppServiceProvider` (Schlüssel → Claude, sonst Fake), `.env.example`.
+- Fehlerpfade: `refusal`, `max_tokens`, kein JSON, Schemaverletzung, 401, 429, 5xx/529 und Verbindungsfehler → `BriefGenerationFailed` mit Nutzer-Meldung (ohne Schlüssel im Text).
+- Rot: 7 neue Tests schlugen fehl (Klasse fehlte). Grün: 7/7 mit Guzzle-`MockHandler`; Suite 70/70.
+- Review-Befund (Larastan): Prüfung `$block->type === 'text'` ist für den Typchecker zu schwach → `instanceof TextBlock`.
+- Nicht geprüft: echter API-Aufruf (kein Schlüssel in dieser Umgebung). Manuell mit `ANTHROPIC_API_KEY` in `.env` nachholen.
+- Entscheidung: Modell `claude-opus-5-5` als Standard (per `ANTHROPIC_MODEL` austauschbar), SDK-Retries 2, Timeout 60 s.
 
 ## Bekannte Stolperstellen
 
