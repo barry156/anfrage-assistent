@@ -9,7 +9,7 @@ Gedächtnis der Umsetzung: Wird nach jeder Phase fortgeschrieben, damit in einem
 
 ## Aktueller Stand
 
-Phase 4 abgeschlossen. Nächste: Phase 5 (Seeder, CI, README, Review).
+Alle 5 Phasen abgeschlossen. Offen: echter API-Test mit Schlüssel (manuell).
 
 ## Getroffene Entscheidungen
 
@@ -50,6 +50,15 @@ Siehe Plan, Abschnitt 0. Ergänzungen während der Umsetzung stehen im Verlauf.
 - BT-3 bestanden (min > max zeigt Fehler am Feld; Feature hinzufügen und speichern funktioniert). BT-4 bestanden (Badge „Freigegeben“, keine Bearbeiten-/Analyse-Buttons, Export liefert Markdown).
 - Befund aus BT-3: Validierungsmeldungen waren Englisch → `lang/de/validation.php` (nur genutzte Regeln), `APP_LOCALE=de` in `phpunit.xml`, FT-4 prüft jetzt den deutschen Text.
 - Suite 77/77, Pint/Larastan/vp check sauber.
+
+### 13.12.2026 – Phase 5: Abschluss
+- Entstanden: `DemoSeeder` (Demo-Benutzer, drei Anfragen in allen Zuständen) + Test, README (Idee, Start, KI-Werkzeuge, Vorgehen, Architektur, QS, Grenzen), Larastan-Speicherlimit im Composer-Skript (CI).
+- Gesamtprüfung `composer ci:check`: Lint/Format, Pint, Larastan Level 7, PHPUnit 78/78 grün.
+- Frischer Klon: `composer setup` + `php artisan db:seed` laufen ohne Eingriff durch.
+- Review nach `.claude/skills/review`:
+  - Zugriff: Policy an allen Routen, FormRequest-Autorisierung vor Validierung, kein N+1 in der Liste.
+  - KI: jede Antwort über `BriefData`, Kundentext nur im User-Content, Fehlerpfade abgedeckt.
+  - Offen (bewusst): synchroner Aufruf, siehe README „Bekannte Grenzen“.
 
 ## Bekannte Stolperstellen
 
